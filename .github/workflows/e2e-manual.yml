@@ -18,6 +18,10 @@ on:
           - firefox
           - webkit
 
+permissions:
+  checks: write
+  contents: read
+
 jobs:
   test:
     name: Playwright E2E — ${{ github.event.inputs.branch }} (${{ github.event.inputs.browser }})
