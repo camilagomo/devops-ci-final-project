@@ -1,0 +1,79 @@
+name: E2E Tests (Scheduled)
+
+# ------------------------------------------------------------
+# Brazil Standard Time (BRT) is UTC-3.
+# GitHub Actions cron always runs in UTC, so every time below
+# is shifted +3 hours to match the intended BRT execution time.
+#
+# Schedule: every 6 hours
+#
+#   UTC   →   BRT
+#   03:00 →   00:00  (midnight)
+#   09:00 →   06:00  (early morning)
+#   15:00 →   12:00  (noon)
+#   21:00 →   18:00  (end of business day)
+# ------------------------------------------------------------
+
+on:
+  schedule:
+    - cron: '0 3,9,15,21 * * *'
+
+  # Allows triggering this pipeline manually to test the schedule
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Playwright E2E — Scheduled Run
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: npx playwright test
+        continue-on-error: true
+
+      # Publishes the JUnit XML as a native GitHub check — shows passed/failed
+      # counts and individual test names directly in the Actions run summary.
+      - name: Publish test results
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: Playwright Results — Run ${{ github.run_number }}
+          path: test-results/junit.xml
+          reporter: java-junit
+          fail-on-error: false
+
+      # Uploads the interactive HTML report so it can be downloaded and opened
+      # locally for a detailed view of failures, traces and screenshots.
+      # Retained for 14 days to serve as regression history across days.
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report-scheduled-${{ github.run_number }}
+          path: playwright-report/
+          retention-days: 14
+
+      # Uploads raw test-results folder which contains Playwright traces and
+      # screenshots captured on failure — useful for debugging flaky tests.
+      - name: Upload traces and screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-scheduled-${{ github.run_number }}
+          path: test-results/
+          retention-days: 14
