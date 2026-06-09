@@ -13,7 +13,7 @@ export class ProductsPage {
     this.title = page.locator('.title');
     this.productNames = page.locator('.inventory_item_name');
     this.productPrices = page.locator('.inventory_item_price');
-    this.sortDropdown = page.locator('[data-test="product_sort_container"]');
+    this.sortDropdown = page.locator('select.product_sort_container');
     this.cartBadge = page.locator('.shopping_cart_badge');
   }
 

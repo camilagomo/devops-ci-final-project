@@ -11,5 +11,6 @@ export class LoginPage {
     await this.page.fill('#user-name', username);
     await this.page.fill('#password', password);
     await this.page.click('#login-button');
+    await this.page.waitForURL('**/inventory.html');
   }
 }
